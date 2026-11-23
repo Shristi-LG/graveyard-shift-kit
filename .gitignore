@@ -1,0 +1,22 @@
+# dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+
+# secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+*.log
+
+# IMPORTANT: never add .kiro here. The hackathon requires /.kiro in the repo.
+
+# Claude Code instructions (kept local, per developer)
+CLAUDE.md
