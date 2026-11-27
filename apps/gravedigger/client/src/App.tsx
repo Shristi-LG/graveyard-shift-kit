@@ -1,8 +1,10 @@
 import { CryptLoader, NightSky } from '@gsk/ui';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { DigForm } from './DigForm';
+import { DigReport } from './DigReport';
 import { Graveyard } from './Graveyard';
-import { Rehearsal } from './Rehearsal';
+import { SAMPLE_CHECKED, SAMPLE_GRAVES, SAMPLE_SCORE } from './sample-graves';
 import { StatusPill } from './StatusPill';
 import { useHealth } from './use-health';
 
@@ -25,12 +27,27 @@ export default function App() {
   const { health, retry } = useHealth();
   const [slow, setSlow] = useState(false);
   const [skipped, setSkipped] = useState(false);
+  // The run id lives in the address, so a report can be bookmarked and shared.
+  const [runId, setRunId] = useState(() =>
+    new URLSearchParams(window.location.search).get('run'),
+  );
 
   // Only show the loader if the server is slow, to avoid a flash on fast loads.
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), 1200);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (runId) {
+      document.getElementById('report')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [runId]);
+
+  const showRun = (id: string) => {
+    window.history.replaceState(null, '', `?run=${encodeURIComponent(id)}`);
+    setRunId(id);
+  };
 
   const showLoader = slow && !skipped && health.status === 'loading';
 
@@ -65,41 +82,11 @@ export default function App() {
               Find the dependencies in your project that are dead, dangerous or forgotten,
               and learn how to fix them.
             </p>
-
-            <form
-              className="mt-2 flex w-full max-w-xl flex-col gap-3 sm:flex-row"
-              onSubmit={(event) => event.preventDefault()}
-            >
-              <label htmlFor="repo" className="sr-only">
-                GitHub repository
-              </label>
-              <input
-                id="repo"
-                disabled
-                placeholder="owner/repository"
-                aria-describedby="dig-note"
-                className="flex-1 rounded-xl border border-ink/20 bg-bg/80 px-4 py-3 font-mono text-sm placeholder:text-muted disabled:cursor-not-allowed"
-              />
-              <button
-                type="submit"
-                disabled
-                aria-describedby="dig-note"
-                className="rounded-xl bg-primary px-8 py-3 font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Dig
-              </button>
-            </form>
-            <p id="dig-note" className="text-sm text-muted">
-              Live digging is still being built.{' '}
-              <a href="#graveyard" className="text-primary underline hover:text-ink">
-                See a sample graveyard
-              </a>{' '}
-              or{' '}
-              <a href="#rehearsal" className="text-primary underline hover:text-ink">
-                rehearse a dig
-              </a>
-            </p>
+            <DigForm onStarted={showRun} />
           </motion.section>
+
+          {/* A new key gives each dig a fresh report. */}
+          {runId && <DigReport key={runId} runId={runId} />}
 
           <section aria-labelledby="signs-title">
             <h2
@@ -128,9 +115,23 @@ export default function App() {
             </ul>
           </section>
 
-          <Graveyard />
-
-          <Rehearsal />
+          {!runId && (
+            <section aria-labelledby="sample-title">
+              <div className="text-center">
+                <h2 id="sample-title" className="font-display text-4xl sm:text-5xl">
+                  A sample graveyard
+                </h2>
+                <p className="mt-2 text-muted">
+                  Invented packages that show what a report looks like. Pick a tombstone.
+                </p>
+              </div>
+              <Graveyard
+                graves={SAMPLE_GRAVES}
+                score={SAMPLE_SCORE}
+                checked={SAMPLE_CHECKED}
+              />
+            </section>
+          )}
         </main>
 
         <footer className="mt-auto border-t border-ink/15 py-6 text-center text-sm text-muted">
