@@ -201,7 +201,7 @@ The stack is MERN in TypeScript, kept to free tiers and well-documented librarie
 | Live updates | Server-Sent Events | One-way live log stream; simpler than WebSockets |
 | Database | MongoDB Atlas (free M0 cluster) + Mongoose | The "M" in MERN; free and hosted |
 | Scheduling | GitHub Actions `schedule` cron + `workflow_dispatch` | Free, needs no always-on server, can be triggered manually |
-| Local scheduling | node-cron | Run shifts on your laptop while developing |
+| Cron parsing | cron-parser | Decides when a shift is due |
 | HTML parsing | cheerio | Fast server-side HTML parsing for Banshee |
 | Text diff | diff (jsdiff) | Line diffs for Banshee |
 | Versions | semver | Resolve version ranges for Gravedigger |
@@ -379,8 +379,8 @@ One public GitHub repo, MIT licensed. Items marked *planned* do not exist yet.
 ```text
 graveyard-shift-kit/
 ├── packages/                    # THE SKELETON
-│   ├── core/src/                # @gsk/core: shared types; runner, oracle, notifiers (planned)
-│   ├── server/src/              # @gsk/server: createShiftServer(); routes and SSE (planned)
+│   ├── core/src/                # @gsk/core: types, runner, oracle, notifiers, schedule
+│   ├── server/src/              # @gsk/server: createShiftServer(), routes, SSE, stores
 │   └── ui/src/                  # @gsk/ui: theme and components
 ├── apps/
 │   ├── gravedigger/             # APP 1: client/, server/, test/, vite.config.ts
@@ -552,7 +552,7 @@ Each stage ends with something that works.
 | Stage | Build | Done when | State |
 | --- | --- | --- | --- |
 | 1. Foundation | Tooling, health endpoint, themed landing page, CI, hosting blueprint | The page loads from a public URL | Built; deployment pending |
-| 2. Skeleton core | Runner, findings, Oracle with no-key fallback, Discord notifier, live log, cron route, property tests | A test investigator runs end to end and its log streams to the browser | Not started |
+| 2. Skeleton core | Runner, findings, Oracle with no-key fallback, Discord notifier, live log, cron route, property tests | A test investigator runs end to end and its log streams to the browser | Built; Gemini only, Bedrock not added |
 | 3. UI kit and summon | Remaining `@gsk/ui` components and `npm run summon` | A summoned app runs | Partly built (theme and first components) |
 | 4. Gravedigger | npm, OSV and GitHub checks, scoring, report UI, Markdown export, nightly watch, demo data | A real repo shows correct tombstones and a Discord report | Not started |
 | 5. Banshee | Summoned app, fetch, diff and judge, demo notice board, wail log | An irrelevant change is ignored and a relevant one wails | Not started |

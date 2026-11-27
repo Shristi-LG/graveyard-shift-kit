@@ -8,8 +8,8 @@ while you sleep and leave a morning report.
 | Part | State |
 | --- | --- |
 | Foundation: server, themed UI, health check, tests, CI, deploy config | Built |
-| Skeleton core (runs, findings, schedules, notifiers, live log) | Not built yet |
-| Gravedigger dependency checks | Not built yet (the page shows sample data) |
+| Skeleton core: runs, findings, schedules, Oracle, Discord, live log, REST API | Built |
+| Gravedigger dependency checks | Not built yet (a rehearsal dig uses invented data) |
 | Banshee page watcher | Not built yet |
 
 ## Run it
@@ -21,8 +21,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. A database is optional for now; to use one, copy `.env.example`
-to `.env` and set `MONGODB_URI`.
+Open http://localhost:5173. A database is optional: without one, data is kept in memory until the
+server stops. To use MongoDB, copy `.env.example` to `.env` and set `MONGODB_URI`.
 
 ## Commands
 
@@ -30,20 +30,51 @@ to `.env` and set `MONGODB_URI`.
 | --- | --- |
 | `npm run dev` | Server and client with live reload |
 | `npm run check` | Typecheck, lint, test and build |
+| `npm test` | Tests; set `MONGODB_TEST_URI` to include the MongoDB store tests |
 | `npm run build` | Production build into `dist/` |
 | `npm start` | Serve the production build on one port |
 
 ## Layout
 
 ```text
-packages/core     shared types
-packages/server   Express server factory
-packages/ui       theme and React components
+packages/core     types, runner, findings, schedules, safe fetch, Oracle, notifiers
+packages/server   Express server, API routes, live log stream, MongoDB store
+packages/ui       theme, React components and the live log hook
 apps/gravedigger  first app: client, server, tests
 ```
 
 There is one root `package.json`, and `@gsk/*` imports are path aliases. This avoids npm
 workspace links, which drives formatted as exFAT cannot create.
+
+## Write an app
+
+An app supplies a target schema and an investigator; the kit does the rest.
+
+```ts
+const app = defineShiftApp({
+  name: 'uptime',
+  targetSchema: z.object({ url: z.url() }),
+  async investigator({ url }, ctx) {
+    ctx.log(`Checking ${url}`);
+    const response = await ctx.fetch(url);
+    if (response.ok) return [];
+    return [
+      {
+        key: url,
+        severity: 'doom',
+        kinds: ['down'],
+        title: url,
+        epitaph: `The page answered with ${response.status}.`,
+        evidence: { status: response.status },
+      },
+    ];
+  },
+});
+
+await startShiftServer(app);
+```
+
+See [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md) for the API routes.
 
 ## Deploy
 
