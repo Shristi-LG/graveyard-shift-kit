@@ -12,13 +12,16 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource/creepster": "5.3.0",
     "cors": "2.8.6",
+    "cron-parser": "5.10.7",
     "dotenv": "18.0.10",
     "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
     "helmet": "8.3.0",
     "mongoose": "9.13.1",
     "motion": "14.14.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
