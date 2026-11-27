@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@import '../../../../packages/ui/src/styles.css';
+@source '../../../../packages/ui/src';
+
+/* Gravedigger theme: moonlit cemetery, green-grey surfaces. */
+:root {
+  --surface: #1b2428;
+}
+
+html {
+  scroll-behavior: smooth;
+}
