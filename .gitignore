@@ -15,8 +15,3 @@ test-results/
 .DS_Store
 Thumbs.db
 *.log
-
-# IMPORTANT: never add .kiro here. The hackathon requires /.kiro in the repo.
-
-# Claude Code instructions (kept local, per developer)
-CLAUDE.md
