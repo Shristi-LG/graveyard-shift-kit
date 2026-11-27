@@ -10,7 +10,7 @@ export interface Grave {
   fix: string;
 }
 
-// Invented packages, used only to show the design until real digging exists.
+// Invented packages, used to show the design and rehearse a run until real digging exists.
 export const SAMPLE_GRAVES: Grave[] = [
   {
     name: 'moldy-request',
@@ -56,3 +56,6 @@ export const SAMPLE_TOTAL_CHECKED = 7;
 export const SAMPLE_SCORE = Math.round(
   SAMPLE_GRAVES.reduce((sum, grave) => sum + grave.score, 0) / SAMPLE_TOTAL_CHECKED,
 );
+
+/** The only repository the rehearsal accepts. */
+export const SAMPLE_REPO = 'sample/graveyard';

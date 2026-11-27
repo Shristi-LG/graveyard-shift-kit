@@ -6,7 +6,7 @@ import {
   SAMPLE_SCORE,
   SAMPLE_TOTAL_CHECKED,
   type Grave,
-} from './sample-graves';
+} from '../../shared/sample-graves';
 
 // Worse problems get taller stones.
 const HEIGHT = { doom: 'h-60', omen: 'h-52', whisper: 'h-44' };
