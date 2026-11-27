@@ -104,8 +104,8 @@ Gravedigger takes a public GitHub repo, checks every npm dependency against four
 
 | Source | Endpoint | What we read |
 | --- | --- | --- |
-| npm registry | `GET https://registry.npmjs.org/<package>` | Latest version, `deprecated` message per version, publish times, repository URL |
-| npm downloads | `GET https://api.npmjs.org/downloads/point/last-week/<package>` | Weekly downloads (a popularity signal) |
+| npm registry | `GET https://registry.npmjs.org/<package>/<version or latest>` | Latest version, `deprecated` message, repository URL |
+| deps.dev | `GET https://api.deps.dev/v3/systems/npm/packages/<package>` | Published versions and publish times (full npm documents are too large) |
 | OSV.dev | `POST https://api.osv.dev/v1/querybatch` | Known vulnerabilities for the exact version, with fixed versions |
 | GitHub REST | `GET /repos/{owner}/{repo}` via Octokit | `archived` flag and last push date of the package's source repo |
 
@@ -205,7 +205,7 @@ The stack is MERN in TypeScript, kept to free tiers and well-documented librarie
 | HTML parsing | cheerio | Fast server-side HTML parsing for Banshee |
 | Text diff | diff (jsdiff) | Line diffs for Banshee |
 | Versions | semver | Resolve version ranges for Gravedigger |
-| GitHub API | Octokit | Official GitHub client |
+| GitHub API | Plain REST requests | Only one endpoint is needed |
 | AI | Amazon Bedrock (primary) or Google Gemini (fallback), behind the Oracle interface | Bedrock fits the AWS-sponsored event; the interface lets you switch providers with one setting |
 | Notifications | Discord webhooks (+ optional email) | Free, no SDK, perfect for the demo |
 | Security | helmet, express-rate-limit, cors | Standard Express hardening |
@@ -554,7 +554,7 @@ Each stage ends with something that works.
 | 1. Foundation | Tooling, health endpoint, themed landing page, CI, hosting blueprint | The page loads from a public URL | Built; deployment pending |
 | 2. Skeleton core | Runner, findings, Oracle with no-key fallback, Discord notifier, live log, cron route, property tests | A test investigator runs end to end and its log streams to the browser | Built; Gemini only, Bedrock not added |
 | 3. UI kit and summon | Remaining `@gsk/ui` components and `npm run summon` | A summoned app runs | Partly built (theme and first components) |
-| 4. Gravedigger | npm, OSV and GitHub checks, scoring, report UI, Markdown export, nightly watch, demo data | A real repo shows correct tombstones and a Discord report | Not started |
+| 4. Gravedigger | npm, OSV and GitHub checks, scoring, report UI, Markdown export, nightly watch, demo data | A real repo shows correct tombstones and a Discord report | Checks, scoring, report and export built; nightly watch and demo data not started |
 | 5. Banshee | Summoned app, fetch, diff and judge, demo notice board, wail log | An irrelevant change is ignored and a relevant one wails | Not started |
 | 6. Polish and harden | Accessibility, every protection in the Security table, empty and error states, mobile layout | The manual QA checklist passes | Not started |
 | 7. Ship | Both apps deployed and seeded, nightly workflow, README complete | Both URLs work after a cold start | Not started |

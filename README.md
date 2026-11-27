@@ -9,7 +9,8 @@ while you sleep and leave a morning report.
 | --- | --- |
 | Foundation: server, themed UI, health check, tests, CI, deploy config | Built |
 | Skeleton core: runs, findings, schedules, Oracle, Discord, live log, REST API | Built |
-| Gravedigger dependency checks | Not built yet (a rehearsal dig uses invented data) |
+| Gravedigger: dig a public repository, score it, show evidence and fixes | Built |
+| Gravedigger: nightly watch from the page, demo repositories, trend chart | Not built yet |
 | Banshee page watcher | Not built yet |
 
 ## Run it
@@ -23,6 +24,22 @@ npm run dev
 
 Open http://localhost:5173. A database is optional: without one, data is kept in memory until the
 server stops. To use MongoDB, copy `.env.example` to `.env` and set `MONGODB_URI`.
+
+## How Gravedigger works
+
+Paste `owner/repository`. It reads `package.json` (and `package-lock.json` for exact
+versions), then checks each dependency:
+
+| Source | What it tells us |
+| --- | --- |
+| npm registry | Latest version, deprecation message, source repository |
+| deps.dev | When releases were published |
+| OSV.dev | Known vulnerabilities and fixed versions |
+| GitHub | Whether the source repository is archived |
+
+GitHub allows only 60 requests an hour without a token. Set `GITHUB_TOKEN` in `.env` to a
+fine-grained, read-only token for public repositories. Anything that could not be checked is
+listed at the top of the report.
 
 ## Commands
 
