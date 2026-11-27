@@ -2,6 +2,7 @@ import { CryptLoader, NightSky } from '@gsk/ui';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Graveyard } from './Graveyard';
+import { Rehearsal } from './Rehearsal';
 import { StatusPill } from './StatusPill';
 import { useHealth } from './use-health';
 
@@ -92,6 +93,10 @@ export default function App() {
               Live digging is still being built.{' '}
               <a href="#graveyard" className="text-primary underline hover:text-ink">
                 See a sample graveyard
+              </a>{' '}
+              or{' '}
+              <a href="#rehearsal" className="text-primary underline hover:text-ink">
+                rehearse a dig
               </a>
             </p>
           </motion.section>
@@ -124,6 +129,8 @@ export default function App() {
           </section>
 
           <Graveyard />
+
+          <Rehearsal />
         </main>
 
         <footer className="mt-auto border-t border-ink/15 py-6 text-center text-sm text-muted">
