@@ -9,6 +9,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: TRUST_PROXY
+        value: 1
+      - key: CRON_SECRET
+        generateValue: true
       - key: DB_NAME
         value: gravedigger
       - key: MONGODB_URI
