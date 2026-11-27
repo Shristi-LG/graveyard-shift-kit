@@ -1,0 +1,155 @@
+/* Design tokens. Apps re-skin the kit by overriding these variables. */
+:root {
+  --bg: #0b0d17;
+  --surface: #1c2033;
+  --text: #e8e1d3;
+  --text-muted: #a8a2b6;
+  --primary: #8b7cf6;
+  --doom: #ff6b6f;
+  --omen: #f5b942;
+  --whisper: #6fa8dc;
+  --alive: #7cf5a3;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-doom: var(--doom);
+  --color-omen: var(--omen);
+  --color-whisper: var(--whisper);
+  --color-alive: var(--alive);
+  --font-display: 'Creepster', cursive;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Night sky */
+.gsk-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--bg),
+    color-mix(in srgb, var(--surface) 70%, var(--bg))
+  );
+}
+
+.gsk-star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--text);
+  animation: gsk-twinkle 4s ease-in-out infinite;
+}
+
+.gsk-moon {
+  position: absolute;
+  top: 5rem;
+  right: 8%;
+  width: clamp(5rem, 14vw, 11rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 38%, #0000001f 0 9%, #0000 10%),
+    radial-gradient(circle at 64% 62%, #00000019 0 14%, #0000 15%),
+    radial-gradient(circle at 58% 26%, #00000014 0 6%, #0000 7%),
+    radial-gradient(circle at 42% 40%, #fffdf4, var(--text) 55%, #bdb6a4);
+  box-shadow:
+    0 0 3rem 0.5rem color-mix(in srgb, var(--text) 35%, transparent),
+    0 0 9rem 3rem color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.gsk-fog {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  height: 45vh;
+  filter: blur(30px);
+  background:
+    radial-gradient(
+      ellipse at 20% 60%,
+      color-mix(in srgb, var(--text) 13%, transparent),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 55% 40%,
+      color-mix(in srgb, var(--primary) 18%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 82% 65%,
+      color-mix(in srgb, var(--text) 11%, transparent),
+      transparent 38%
+    );
+  animation: gsk-drift 40s ease-in-out infinite alternate;
+}
+
+.gsk-flame {
+  transform-origin: 50% 100%;
+  animation: gsk-flicker var(--flicker, 1.2s) ease-in-out infinite alternate;
+}
+
+.gsk-pulse {
+  animation: gsk-twinkle 1.6s ease-in-out infinite;
+}
+
+@keyframes gsk-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes gsk-drift {
+  to {
+    transform: translateX(18%);
+  }
+}
+
+@keyframes gsk-flicker {
+  0% {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  50% {
+    transform: scale(0.92, 1.08) rotate(1deg);
+  }
+  100% {
+    transform: scale(1.05, 0.95) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keep the moon clear of headings on small screens. */
+@media (max-width: 640px) {
+  .gsk-moon {
+    top: 4rem;
+    right: 5%;
+    width: 4rem;
+  }
+}
