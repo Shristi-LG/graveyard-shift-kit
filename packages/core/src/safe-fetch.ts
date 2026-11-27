@@ -52,6 +52,9 @@ export class FetchBlockedError extends Error {
   override name = 'FetchBlockedError';
 }
 
+/** No request may ask for more than this. */
+const MAX_BYTES_CEILING = 15 * 1024 * 1024;
+
 export interface SafeFetchOptions {
   timeoutMs?: number;
   maxBytes?: number;
@@ -86,6 +89,7 @@ export function createSafeFetch({
     headers: Headers,
     body: string | undefined,
     signal: AbortSignal,
+    limit: number,
   ): Promise<{ message: IncomingMessage; data: Buffer }> {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
       throw new FetchBlockedError('Only http and https addresses are allowed');
@@ -115,9 +119,9 @@ export function createSafeFetch({
           let size = 0;
           message.on('data', (chunk: Buffer) => {
             size += chunk.length;
-            if (size > maxBytes) {
+            if (size > limit) {
               // Reject first: the response can still end normally after this.
-              reject(new Error(`Response is larger than ${maxBytes} bytes`));
+              reject(new Error(`Response is larger than ${limit} bytes`));
               req.destroy();
             } else {
               chunks.push(chunk);
@@ -132,8 +136,8 @@ export function createSafeFetch({
     });
   }
 
-  function decompress(data: Buffer, encoding: string | undefined): Buffer {
-    const options = { maxOutputLength: maxBytes };
+  function decompress(data: Buffer, encoding: string | undefined, limit: number): Buffer {
+    const options = { maxOutputLength: limit };
     if (encoding === 'gzip') return gunzipSync(data, options);
     if (encoding === 'deflate') return inflateSync(data, options);
     if (encoding === 'br') return brotliDecompressSync(data, options);
@@ -144,6 +148,7 @@ export function createSafeFetch({
     if (init.body != null && typeof init.body !== 'string') {
       throw new TypeError('safeFetch only sends string bodies');
     }
+    const limit = Math.min(init.maxBytes ?? maxBytes, MAX_BYTES_CEILING);
     let url = new URL(input);
     let method = (init.method ?? 'GET').toUpperCase();
     let body = init.body ?? undefined;
@@ -158,7 +163,7 @@ export function createSafeFetch({
       if (body !== undefined) {
         headers.set('content-length', String(Buffer.byteLength(body)));
       }
-      const { message, data } = await send(url, method, headers, body, signal);
+      const { message, data } = await send(url, method, headers, body, signal, limit);
       const status = message.statusCode ?? 502;
       const location = message.headers.location;
 
@@ -189,7 +194,7 @@ export function createSafeFetch({
       const hasBody = method !== 'HEAD' && ![204, 205, 304].includes(status);
       const response = new Response(
         hasBody
-          ? new Uint8Array(decompress(data, message.headers['content-encoding']))
+          ? new Uint8Array(decompress(data, message.headers['content-encoding'], limit))
           : null,
         { status, headers: responseHeaders },
       );

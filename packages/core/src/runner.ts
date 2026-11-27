@@ -90,6 +90,7 @@ export function createRunner<TTarget>({
   }
 
   async function execute(run: Run, target: TTarget, shift?: Shift) {
+    let stats: Pick<Run['summary'], 'score' | 'checked' | 'warnings'> = {};
     const abort = new AbortController();
     let seq = 0;
     let closed = false;
@@ -138,6 +139,7 @@ export function createRunner<TTarget>({
             }),
           oracle,
           cache: storeCache(store),
+          setStats: (next) => (stats = { ...stats, ...next }),
           previousFindings,
           signal: abort.signal,
         }),
@@ -157,7 +159,7 @@ export function createRunner<TTarget>({
       }));
       await store.saveFindings(findings);
 
-      const summary = summarize(findings);
+      const summary = { ...summarize(findings), ...stats };
       if (app.score) summary.score = app.score(findings);
 
       if (shift) {

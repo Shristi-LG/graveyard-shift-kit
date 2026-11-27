@@ -39,6 +39,10 @@ export interface Summary {
   omen: number;
   whisper: number;
   score?: number;
+  /** How many items were successfully checked. */
+  checked?: number;
+  /** Problems that make the result incomplete. */
+  warnings?: string[];
 }
 
 export interface LogEntry {
@@ -96,7 +100,12 @@ export interface Cache {
   set(key: string, value: unknown, ttlSec: number): Promise<void>;
 }
 
-export type SafeFetch = (url: string, init?: RequestInit) => Promise<Response>;
+export interface SafeRequestInit extends RequestInit {
+  /** Raises the response size limit for this request, up to a fixed ceiling. */
+  maxBytes?: number;
+}
+
+export type SafeFetch = (url: string, init?: SafeRequestInit) => Promise<Response>;
 
 export interface RunContext {
   /** Saved with the run and streamed to the browser. */
@@ -105,6 +114,8 @@ export interface RunContext {
   fetch: SafeFetch;
   oracle: Oracle;
   cache: Cache;
+  /** Adds run-wide results that cannot be worked out from the findings. */
+  setStats(stats: Pick<Summary, 'score' | 'checked' | 'warnings'>): void;
   /** Findings from the last successful run of the same shift. */
   previousFindings: Finding[];
   /** Aborted when the run takes too long. */
